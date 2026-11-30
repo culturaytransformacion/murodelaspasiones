@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muro de las pasiones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido, de talk show; habla de tú, breve.
+   IDEA: el set de "Acércate a Rocío": un muro de corcho lila con polaroids clavadas con tachuela dorada.
+   PICTURE: el muro mismo (tarjetas clavadas) y, mientras se captura, el formulario como tarjeta grande.
+   COLOUR and TYPE: morado profundo #4B2E7A, lila #9B7BC4, oro #C9A24B; Playfair Display + Nunito Sans.
+   LAYOUT: barra de estado con fechas y avance, luego captura o muro; en móvil todo en una columna. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f2ef,#16171a);--wall:light-dark(#e6e4df,#212226);--card:light-dark(#ffffff,#26282d);
+--ink:light-dark(#1f2124,#eeece8);--mute:light-dark(#6b6e74,#a9acb2);--pur:light-dark(#2b2e33,#e9e6df);
+--lil:#9a8f7e;--gold:#c9a24b;--line:light-dark(#dedbd5,#3a3c42);--ok:light-dark(#2e7d4f,#7fd6a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+header{background:radial-gradient(120% 140% at 85% -20%,#4a4d54 0,#2b2e33 55%,#1c1e21 100%);color:#fff}
+.hd{max-width:1240px;margin:auto;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hd h1{font-size:clamp(34px,5.4vw,52px)}.hd h1 i{color:#f2d99b;font-weight:600}
+.hd p{margin:8px 0 0;color:#d6d3cd;max-width:60ch}
+.logo{width:clamp(96px,13vw,140px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 3px rgba(242,217,155,.6),0 12px 30px rgba(0,0,0,.35);flex:none}
+.status{max-width:1240px;margin:26px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.st{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px 16px}
+.st span{display:block;font-size:13px;font-weight:600;color:#bdb9b1;line-height:1.35;margin-bottom:6px}.st b{display:block;font:600 clamp(18px,1.9vw,22px)/1.2 "Playfair Display",Georgia,serif;color:#f2d99b;white-space:pre-line}.st small{display:block;font-size:13px;line-height:1.4;color:#bdb9b1;margin-top:6px}
+.st.on{background:#f2d99b;color:#1f2124;border-color:#f2d99b}.st.on span,.st.on small{color:#3a3c42}.st.on b{color:#1f2124}
+.bar{height:8px;background:rgba(255,255,255,.2);border-radius:9px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#f2d99b;width:0;transition:width .6s}
+main{max-width:1240px;margin:auto}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:18px}
+.form{background:var(--card);border-radius:20px;box-shadow:0 18px 40px rgba(31,33,36,.12);padding:clamp(18px,3vw,36px);position:relative}
+.pin{position:absolute;top:-11px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#c9a24b 55%,#8a6a22);box-shadow:0 3px 6px rgba(0,0,0,.3)}
+.form h2{font-size:clamp(26px,3.2vw,34px);color:var(--pur)}.form>p{color:var(--mute);margin:6px 0 18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:10px 18px;min-height:44px;font:600 15px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--pur);color:var(--bg);border-color:var(--pur)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.full{grid-column:1/-1}
+label{display:block;font-weight:800;font-size:14px;margin-bottom:4px;color:var(--pur)}
+label small{font-weight:400;color:var(--mute)}
+input,textarea,select{width:100%;font:16px "Nunito Sans",system-ui,sans-serif;color:var(--ink);background:light-dark(#fff,#241a36);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.photo{display:flex;gap:14px;align-items:center}
+.ph{width:84px;height:84px;border-radius:50%;background:var(--wall) center/cover;border:2px dashed var(--lil);flex:none}
+.btn{border:0;background:var(--pur);color:var(--bg);border-radius:12px;padding:12px 22px;min-height:44px;font:800 16px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
+.btn.alt{background:transparent;color:var(--pur);border:1px solid var(--pur)}
+.btn:disabled{opacity:.5;cursor:wait}
+.acts{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.saved{color:var(--ok);font-weight:700}
+.drop{border:2px dashed var(--lil);border-radius:16px;padding:28px;text-align:center;color:var(--mute)}
+.wallwrap{background:var(--wall);border-radius:24px;padding:clamp(16px,3vw,32px)}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:20px}.tools input{max-width:360px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:28px 22px}
+.pc{background:var(--card);border-radius:6px;padding:12px 12px 16px;box-shadow:0 10px 22px rgba(31,33,36,.16);position:relative;cursor:pointer;transition:transform .2s;border:0;text-align:left;color:var(--ink);font:inherit}
+.pc:nth-child(3n){transform:rotate(-1.6deg)}.pc:nth-child(3n+1){transform:rotate(1.2deg)}
+.pc:hover,.pc:focus-visible{transform:rotate(0) translateY(-4px)}
+.pc .img{aspect-ratio:1;border-radius:3px;background:linear-gradient(135deg,#8a8e96,#2b2e33) center/cover;display:grid;place-items:center;color:#fff;font:800 44px "Playfair Display"}
+.pc h3{font-size:20px;margin:10px 0 2px}.pc p{margin:0;font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips span{background:var(--wall);color:var(--pur);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600}
+dialog{border:0;border-radius:20px;padding:0;max-width:720px;width:calc(100% - 24px);background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(20,21,24,.6)}
+.dg{padding:clamp(18px,3vw,32px)}.dtop{display:flex;gap:18px;align-items:center;margin-bottom:16px}
+.dtop .img{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,#8a8e96,#2b2e33) center/cover;flex:none;display:grid;place-items:center;color:#fff;font:800 40px "Playfair Display"}
+.dtop h2{font-size:30px;color:var(--pur)}
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}
+.dl div b{display:block;font-size:13px;color:var(--lil)}.dl .full{grid-column:1/-1}
+.x{position:absolute;right:14px;top:10px;background:none;border:0;font-size:30px;color:var(--mute);cursor:pointer;width:44px;height:44px}
+.admin{margin-top:26px;border:1px dashed var(--lil);border-radius:16px;padding:18px}
+.admin h3{font-size:22px;color:var(--pur);margin-bottom:10px}
+.admin .grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.who span{background:var(--wall);border-radius:99px;padding:3px 10px;font-size:13px}
+.empty{text-align:center;color:var(--mute);padding:40px}
+@media(max-width:700px){.status,.grid,.dl,.admin .grid{grid-template-columns:minmax(0,1fr)}.hd{flex-direction:column-reverse;align-items:flex-start}}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sec{font-size:24px;color:var(--pur);margin:28px 0 12px;padding-top:14px;border-top:1px solid var(--line)}
+.q{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;margin-bottom:18px}
+.qn{width:36px;height:36px;border-radius:50%;background:var(--wall);color:var(--pur);display:grid;place-items:center;font:800 15px "Nunito Sans",system-ui,sans-serif}
+.hint{display:block;color:var(--mute);font-size:13px;margin:-2px 0 6px}
+.qimg{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}.qimg img{width:96px;height:72px;object-fit:cover;border-radius:8px}
+.up{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px dashed var(--lil);border-radius:10px;color:var(--pur);font-weight:700;cursor:pointer;margin:0}
+.up:focus-within,.up:hover{background:var(--wall)}
+.lnk{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:40px;font:inherit}
+.tv{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.tv>input{flex:1 1 260px}
+.rad{display:flex;gap:6px;align-items:center;font-weight:600;color:var(--mute);margin:0;white-space:nowrap}.rad input{width:auto;min-height:0}
+.who-me{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}.who-me .ph{width:96px;height:96px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:end}
+.grid3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px;align-items:end}
+.sticky{position:sticky;bottom:0;background:var(--card);padding:12px 0;border-top:1px solid var(--line)}
+.cnt2{color:var(--mute);font-weight:600}
+.teaser{margin-top:8px!important;font-size:13px!important;color:var(--ink)!important}
+.dq{margin-bottom:16px}.dq b{display:block;font-size:14px;color:var(--lil)}.dq p{margin:2px 0 0}.dq img{max-width:100%;max-height:320px;border-radius:12px;margin-top:8px;display:block}.dq ol{margin:4px 0 0;padding-left:20px}
+.tb{width:100%;border-collapse:collapse;font-size:14px}.tb th,.tb td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.who-me{grid-template-columns:minmax(0,1fr)}.q{grid-template-columns:minmax(0,1fr)}.qn{display:none}}
+.cc{display:block;text-align:right;font-size:13px;color:var(--mute);margin-top:2px}.cc.lim{color:#c0392b;font-weight:700}
+.vbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:-4px 0 22px}.vbar select{flex:1 1 320px;max-width:560px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--ink);border-radius:99px;padding:8px 18px;min-height:40px;font:700 15px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pur);color:var(--bg)}
+.qtitle{font-size:clamp(22px,2.6vw,28px);color:var(--pur);margin:0 0 4px}
+.answers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px;align-items:start}
+.ans{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:0 6px 16px rgba(31,33,36,.08)}
+.who2{display:flex;gap:10px;align-items:center;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;font:inherit;text-align:left;min-height:44px}
+.who2 b{font-size:15px}.who2:hover b{text-decoration:underline}
+.av{width:40px;height:40px;border-radius:50%;flex:none;background:linear-gradient(135deg,#8a8e96,#2b2e33) center/cover;color:#fff;display:grid;place-items:center;font:700 14px "Playfair Display",Georgia,serif}
+.ab p{margin:8px 0 0}.ab img{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:10px;display:block}.ab ol{margin:8px 0 0;padding-left:20px}
+@media(prefers-reduced-motion:reduce){.pc,.bar i{transition:none}.pc{transform:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="hd">
+    <div>
+      <h1>Muro de las <i>pasiones</i></h1>
+    </div>
+  </div>
+  <div class="status">
+    <div class="st" id="s1"><span>Tienes para subir tu muro hasta el</span><b id="dlTxt">—</b></div>
+    <div class="st" id="s2"><span id="pubHd">El muro se abrirá para la lectura el</span><b id="pubTxt">—</b><small id="pubLbl"></small></div>
+    <div class="st" id="s3"><span id="cntLbl">Muros recibidos</span><b id="cnt">0</b><div class="bar"><i id="bar"></i></div></div>
+  </div>
+</header>
+
+<main class="band" id="app">
+  <div class="msg" id="loading">Cargando el muro…</div>
+</main>
+
+<dialog id="dlg"><div class="dg" style="position:relative"><button class="x" id="dlgX" aria-label="Cerrar">×</button><div id="dlgBody"></div></div></dialog>
+
+<script>
+{
+
+const ROSTER = ["Lucila Galán Alcántara", "Ramón Emilio Carbajal Caballero", "Sofía Fernández de la Torre", "Erick Antonio Quiroz González", "María del Carmen Mora Dosal", "Doménica Maureen Regina Morfín Monroy", "Iván Javier Martín Villanueva", "Nicole Irene Elizalde Balderas", "José Antonio Dávila Ortiz", "Diana Carolina Botero Silva", "Fernanda Michell Villaseñor Ortega", "Alejandra Rafael Chacón", "Daniela González de Santiago", "Mayra Daniela Moreno Osornio", "Juan Pablo Alejandre González", "Ricardo Morfín Navarrete", "Carlos Guerra Pineda", "Sasha Ximena Sariñana Polanía", "Enrique César Sosa Manzur", "Luis Felipe León Ramos", "Mayra Kahory Aguas Urrutia", "Samuel Ramos Pérez", "Adrián Noriega Díaz", "José Luis Ibáñez Policarpio", "Natanael Manuel López", "Daniel Hernández Barajas", "Kevin Uriel Reyeros Cervantes", "Ana Gabriela Ramírez Vergara", "Fernanda Tabares"];
+const SECTIONS = [
+  ['Lo que me hace ser yo', [
+    ['talento', 'Mi talento oculto'],
+    ['viaje', 'El viaje que más recuerdo y por qué'],
+    ['ritual', 'Algo que hago todos los días y que no puede faltar'],
+    ['hobby', 'Mi hobby favorito y por qué'],
+    ['cancion', 'Si mi vida tuviera una banda sonora, ¿qué canción no podría faltar?'],
+    ['comida', 'Mi comida favorita'],
+    ['admiro', 'Alguien a quien admiro y por qué'],
+    ['tvm', 'Dos verdades y una mentira', 'Marca cuál es la mentira: nadie más la verá'],
+  ]],
+  ['Mi 2026', [
+    ['foto2026', 'La mejor foto de mi 2026 y su historia', 'La foto es obligatoria'],
+    ['primera', 'Algo que hice por primera vez este año'],
+    ['reto', 'Mi reto personal para 2027'],
+  ]],
+  ['Grupo Salinas', [
+    ['emocion', 'Lo más emocionante de mi trabajo es…'],
+    ['valor', 'El valor de Grupo Salinas con el que más me identifico y por qué'],
+  ]],
+  ['Navidad', [
+    ['regalo', 'El mejor regalo que me trajo Santa Claus o los Reyes Magos'],
+    ['destino', 'Mi destino ideal para pasar la Navidad o el fin de año'],
+    ['anecdota', 'Una anécdota divertida de las fiestas decembrinas'],
+  ]],
+];
+const QS = SECTIONS.flatMap(s => s[1]);
+const TOTAL = QS.length, MAXC = 250;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => /^https:\/\/[^\s"'<>()]+$/.test(u || '') ? u : '';
+const ts = d => { const t = Date.parse(String(d || '') + ':00-06:00'); return isNaN(t) ? 0 : t; };
+const fmt = (d, sep = ' · ') => { try { const t = new Date(ts(d)); const o = { timeZone: 'America/Mexico_City' }; const wd = t.toLocaleDateString('es-MX', { ...o, weekday: 'long' }); const dm = t.toLocaleDateString('es-MX', { ...o, day: 'numeric', month: 'long' }); const hm = t.toLocaleTimeString('es-MX', { ...o, hour: 'numeric', minute: '2-digit', hour12: false }); return `${wd} ${dm}${sep}${hm.replace(/^0/, '')} h`; } catch (e) { return d; } };
+const initials = n => (n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxMs3UMMgqYFO5IjIlZ0MAi2irFMZbugV24-xX06IMP68zxiSLmEcjfIw1QZvjv1Erp/exec';
+const ADMIN_KEY = new URLSearchParams(location.search).get('admin') || '';
+
+let cfg = { deadline: '2026-12-01T15:00', publish: '2026-12-01T15:00', cierre: '2026-12-09T09:00' };
+let registered = [], muros = {}, open = false, closed = false, adminData = null;
+let me = null, pin = '', draft = null, query = '', view = 'persona', qSel = 'talento', editing = false;
+
+const blank = () => ({ nombre: '', foto: '', r: {}, tvm: { a: '', b: '', c: '', m: '' } });
+const norm = m => { const d = blank(); if (!m) return d; Object.assign(d, JSON.parse(JSON.stringify(m))); d.r = d.r || {}; d.tvm = Object.assign({ a: '', b: '', c: '', m: '' }, d.tvm || {}); return d; };
+const answered = m => QS.filter(([k]) => k === 'tvm' ? (m.tvm && m.tvm.a && m.tvm.b && m.tvm.c) : (m.r && m.r[k] && (m.r[k].t || m.r[k].img))).length;
+
+async function api(action, payload) {
+  const res = payload
+    ? await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action }, payload)) })
+    : await fetch(SCRIPT_URL + '?action=' + action + (ADMIN_KEY ? '&key=' + encodeURIComponent(ADMIN_KEY) : '') + '&t=' + Date.now());
+  const j = await res.json();
+  if (j && j.error) throw new Error(j.error);
+  return j;
+}
+
+function header() {
+  $('dlTxt').textContent = fmt(cfg.deadline, '\n');
+  $('pubHd').textContent = closed ? 'El muro' : open ? 'El muro ya está abierto' : 'El muro se abrirá para la lectura el';
+  $('pubTxt').textContent = closed ? 'Ya se cerró' : open ? '¡Date una vuelta!' : fmt(cfg.publish, '\n');
+  $('pubLbl').textContent = closed ? '' : 'y estará disponible hasta el ' + fmt(cfg.cierre, ' a las ');
+  $('s2').classList.toggle('on', open);
+  const n = registered.length;
+  $('cnt').textContent = `${n} de ${ROSTER.length}`;
+  $('cntLbl').textContent = n === 1 ? 'Muro recibido' : 'Muros recibidos';
+  $('bar').style.width = Math.min(100, n / ROSTER.length * 100) + '%';
+}
+
+function render() {
+  header();
+  const app = $('app');
+  const preview = !!adminData;
+  let h = '';
+  if (closed && !preview) { app.innerHTML = '<div class="msg">El muro ya se cerró. ¡Gracias por participar!</div>'; return; }
+  if (open || preview) h += wall();
+  const canEdit = !closed && !open;
+  if (canEdit || editing) h += me ? form() : login();
+  if (preview) h += adminPanel();
+  app.innerHTML = h;
+  bind();
+}
+
+function login() {
+  const opts = ROSTER.slice().sort((a, b) => a.localeCompare(b, 'es')).map(n => `<option value="${esc(n)}">${esc(n)}${registered.includes(n) ? ' (ya tiene muro)' : ''}</option>`).join('');
+  return `<div class="form"><span class="pin"></span><h2>Arma tu muro</h2>
+    <p>Estas preguntas son para conocernos mejor como equipo. Contesta con lo que de verdad te mueve y acompaña tus respuestas con las imágenes que quieras. Tienes hasta el ${esc(fmt(cfg.deadline, ' a las '))}. Nadie verá tu muro antes de que se abra.</p>
+    <div class="grid2">
+      <div><label for="lName">¿Quién eres?</label><select id="lName"><option value="">Elige tu nombre</option>${opts}</select></div>
+      <div><label for="lPin">Tu clave de 4 números</label><input id="lPin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej. 2580"><small class="hint" style="margin-top:6px">La primera vez la inventas tú; con ella vuelves a entrar para editar. No la compartas.</small></div>
+    </div>
+    <div class="acts"><button class="btn" id="lGo">Entrar</button><span id="lMsg" class="saved" role="status"></span></div></div>`;
+}
+
+function imgSlot(key, img) {
+  const u = safeUrl(img);
+  return `<div class="qimg">${u ? `<img src="${esc(u)}" alt="">` : ''}
+    <label class="up" for="img_${key}">${u ? 'Cambiar imagen' : 'Agregar imagen'}</label><input type="file" id="img_${key}" data-img="${key}" accept="image/*" class="sr">${u ? `<button type="button" class="lnk" data-rm="${key}">Quitar</button>` : ''}</div>`;
+}
+
+function qBlock([k, l, hint], i) {
+  const d = draft;
+  if (k === 'tvm') {
+    const t = d.tvm;
+    return `<div class="q"><div class="qn">${i}</div><div class="qb"><label>${esc(l)}</label><small class="hint">${esc(hint)}</small>
+      ${['a', 'b', 'c'].map((x, j) => `<div class="tv"><input data-tvm="${x}" maxlength="120" placeholder="Afirmación ${j + 1}" value="${esc(t[x])}" aria-label="Afirmación ${j + 1}">
+        <label class="rad"><input type="radio" name="tvm_m" value="${x}" ${t.m === x ? 'checked' : ''}> Es la mentira</label></div>`).join('')}</div></div>`;
+  }
+  const r = d.r[k] || {};
+  return `<div class="q"><div class="qn">${i}</div><div class="qb"><label for="t_${k}">${esc(l)}</label>${hint ? `<small class="hint">${esc(hint)}</small>` : ''}
+    <textarea id="t_${k}" data-q="${k}" maxlength="${MAXC}">${esc(r.t)}</textarea><span class="cc" id="cc_${k}">${(r.t || '').length}/${MAXC}</span>${imgSlot(k, r.img)}</div></div>`;
+}
+
+function form() {
+  const d = draft; let i = 0; const fu = safeUrl(d.foto);
+  return `<div class="form"><span class="pin"></span>
+    <h2>Hola, ${esc(me.split(' ')[0])}</h2>
+    <p>Puedes guardar y seguir después con tu nombre y tu clave: tienes hasta el ${esc(fmt(cfg.deadline, ' a las '))}. <button type="button" class="lnk" id="logout">No soy yo</button></p>
+    <form id="f" onsubmit="return false">
+      <div class="who-me"><div class="ph" style="${fu ? `background-image:url('${esc(fu)}')` : ''}"></div>
+        <div><label class="up" for="img_foto">${fu ? 'Cambiar mi foto' : 'Subir mi foto'}</label><input type="file" id="img_foto" data-img="foto" accept="image/*" class="sr"><small class="hint" style="margin-top:6px">Una foto donde se te vea bien la cara. La usaremos también en los marcadores del cierre.</small></div></div>
+      ${SECTIONS.map(([t, qs]) => `<h3 class="sec">${esc(t)}</h3>${qs.map(q => qBlock(q, ++i)).join('')}`).join('')}
+    </form>
+    <div class="acts sticky"><button class="btn" id="save">Guardar mi muro</button><span class="cnt2" id="prog">${answered(d)} de ${TOTAL} respondidas</span><span id="saveMsg" class="saved" role="status"></span></div>
+  </div>`;
+}
+
+function cover(m) { return safeUrl(m.foto) || safeUrl(m.r && m.r.foto2026 && m.r.foto2026.img); }
+function card(id, m) {
+  const img = cover(m), tal = m.r && m.r.talento && m.r.talento.t;
+  return `<button class="pc" data-id="${esc(id)}"><div class="img" style="${img ? `background-image:url('${esc(img)}')` : ''}">${img ? '' : esc(initials(m.nombre))}</div>
+    <h3>${esc(m.nombre)}</h3>${tal ? `<p class="teaser"><b>Talento oculto:</b> ${esc(tal.length > 90 ? tal.slice(0, 90) + '…' : tal)}</p>` : ''}</button>`;
+}
+function byQuestion(list) {
+  const qi = QS.findIndex(q => q[0] === qSel); const [k, l] = QS[qi];
+  const rows = list.map(([id, m]) => {
+    let body = '';
+    if (k === 'tvm') { const v = m.tvm || {}; if (!(v.a || v.b || v.c)) return ''; body = `<ol>${['a', 'b', 'c'].filter(x => v[x]).map(x => `<li>${esc(v[x])}</li>`).join('')}</ol>`; }
+    else { const r = (m.r || {})[k] || {}; if (!r.t && !r.img) return ''; const u = safeUrl(r.img); body = `${r.t ? `<p>${esc(r.t)}</p>` : ''}${u ? `<img src="${esc(u)}" alt="">` : ''}`; }
+    const av = cover(m);
+    return `<div class="ans"><button class="who2" data-id="${esc(id)}"><span class="av" style="${av ? `background-image:url('${esc(av)}')` : ''}">${av ? '' : esc(initials(m.nombre))}</span><b>${esc(m.nombre)}</b></button><div class="ab">${body}</div></div>`;
+  }).filter(Boolean);
+  return `<h3 class="qtitle">${qi + 1}. ${esc(l)}</h3><p class="hint" style="margin:0 0 14px">${rows.length} ${rows.length === 1 ? 'respuesta' : 'respuestas'}</p>
+    ${rows.length ? `<div class="answers">${rows.join('')}</div>` : '<div class="empty">Nadie ha contestado esta pregunta todavía.</div>'}`;
+}
+function wall() {
+  const list = Object.entries(muros).filter(([, m]) => m && m.nombre)
+    .filter(([, m]) => !query || JSON.stringify([m.nombre, m.r, m.tvm && [m.tvm.a, m.tvm.b, m.tvm.c]]).toLowerCase().includes(query.toLowerCase()))
+    .sort((a, b) => a[1].nombre.localeCompare(b[1].nombre, 'es'));
+  let i = 0;
+  const sel = `<label for="qSel" class="sr">Pregunta</label><select id="qSel">${SECTIONS.map(([t, qs]) => `<optgroup label="${esc(t)}">${qs.map(([k, l]) => `<option value="${k}" ${k === qSel ? 'selected' : ''}>${++i}. ${esc(l)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+  return `<div class="wallwrap">${adminData && !open ? '<div class="msg">Vista previa del team logística: el equipo todavía no ve esto.</div>' : ''}
+    <div class="tools"><h2 style="font-size:clamp(26px,3vw,34px);color:var(--pur);flex:1 1 260px">El muro del equipo</h2>
+    <label for="q" class="sr">Buscar</label><input id="q" placeholder="Busca un viaje, una canción, un nombre…" value="${esc(query)}"></div>
+    <div class="vbar"><div class="seg" role="group" aria-label="Cómo leer el muro"><button type="button" data-view="persona" aria-pressed="${view === 'persona'}">Por persona</button><button type="button" data-view="pregunta" aria-pressed="${view === 'pregunta'}">Por pregunta</button></div>${view === 'pregunta' ? sel : ''}</div>
+    ${!list.length ? `<div class="empty">${query ? 'Nadie coincide con esa búsqueda.' : 'Todavía no hay muros.'}</div>`
+      : view === 'pregunta' ? byQuestion(list) : `<div class="wall">${list.map(([id, m]) => card(id, m)).join('')}</div>`}</div>
+    ${open && !closed && !editing ? '<div class="acts" style="margin-top:24px"><button class="btn alt" id="editMine">Editar mi muro</button></div>' : ''}`;
+}
+function adminPanel() {
+  const rows = Object.values(muros).filter(m => m && m.nombre).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const pend = ROSTER.filter(n => !registered.includes(n));
+  return `<div class="admin"><h3>Panel del team logística</h3>
+    <p style="margin:0 0 6px;color:var(--mute)">Las fechas se cambian en la hoja de Google (pestaña Config).</p>
+    <p style="margin:14px 0 6px;color:var(--mute)">Faltan (${pend.length}):</p><div class="who" style="margin:0 0 14px">${pend.map(n => `<span>${esc(n)}</span>`).join('') || '<span>¡Nadie! Ya están todos.</span>'}</div>
+    <p style="margin:0 0 6px;color:var(--mute)">Ya subieron su muro (${rows.length}):</p>
+    ${rows.length ? `<div class="scroll"><table class="tb"><thead><tr><th>Nombre</th><th>Foto</th><th>Avance</th><th>La mentira</th></tr></thead><tbody>${rows.map(m => { const t = m.tvm || {}; return `<tr><td>${esc(m.nombre)}</td><td>${m.foto ? 'Sí' : 'Falta'}</td><td>${answered(m)} de ${TOTAL}</td><td>${esc(t.m ? t[t.m] : 'Sin marcar')}</td></tr>`; }).join('')}</tbody></table></div>` : '<p>Nadie todavía.</p>'}</div>`;
+}
+
+function collect() {
+  const f = $('f'); if (!f) return;
+  f.querySelectorAll('[data-q]').forEach(el => { const k = el.dataset.q; draft.r[k] = Object.assign({}, draft.r[k], { t: el.value.trim() }); });
+  f.querySelectorAll('[data-tvm]').forEach(el => { draft.tvm[el.dataset.tvm] = el.value.trim(); });
+  const r = f.querySelector('input[name=tvm_m]:checked'); draft.tvm.m = r ? r.value : '';
+}
+
+function shrink(file) {
+  return new Promise((ok, ko) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+    };
+    img.onerror = () => ko(new Error('No se pudo leer la imagen. Prueba con JPG o PNG.'));
+    img.src = url;
+  });
+}
+
+function bind() {
+  const go = $('lGo');
+  if (go) go.onclick = async () => {
+    const n = $('lName').value, p = $('lPin').value.trim();
+    if (!n) { $('lMsg').textContent = 'Elige tu nombre.'; return; }
+    if (!/^\d{4}$/.test(p)) { $('lMsg').textContent = 'La clave debe ser de 4 números.'; return; }
+    go.disabled = true; $('lMsg').textContent = 'Entrando…';
+    try { const r = await api('login', { name: n, pin: p }); me = n; pin = p; draft = norm(r.muro); draft.nombre = n; render(); }
+    catch (e) { $('lMsg').textContent = e.message; go.disabled = false; }
+  };
+  const lo = $('logout'); if (lo) lo.onclick = () => { me = null; pin = ''; draft = null; render(); };
+  const f = $('f');
+  if (f) f.addEventListener('input', e => { collect(); const t = e.target; if (t.dataset && t.dataset.q) { const c = $('cc_' + t.dataset.q); if (c) { c.textContent = t.value.length + '/' + MAXC; c.classList.toggle('lim', t.value.length >= MAXC - 20); } } const p = $('prog'); if (p) p.textContent = `${answered(draft)} de ${TOTAL} respondidas`; });
+  document.querySelectorAll('[data-img]').forEach(inp => inp.onchange = async () => {
+    const file = inp.files[0]; if (!file) return; collect();
+    const k = inp.dataset.img; $('saveMsg').textContent = 'Subiendo imagen…';
+    try {
+      const b64 = await shrink(file);
+      const r = await api('upload', { name: me, pin, key: k, b64 });
+      if (k === 'foto') draft.foto = r.url; else draft.r[k] = Object.assign({}, draft.r[k], { img: r.url });
+      render(); $('saveMsg').textContent = 'Imagen lista. No olvides guardar.';
+    } catch (e) { $('saveMsg').textContent = 'No se pudo subir la imagen. ' + (e.message || ''); }
+  });
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { collect(); const k = b.dataset.rm; draft.r[k] = Object.assign({}, draft.r[k], { img: '' }); render(); });
+  const sv = $('save');
+  if (sv) sv.onclick = async () => {
+    collect(); sv.disabled = true; $('saveMsg').textContent = 'Guardando…';
+    const miss = [!draft.foto && 'tu foto', !(draft.r.foto2026 && draft.r.foto2026.img) && 'la foto de tu 2026'].filter(Boolean);
+    try {
+      await api('save', { name: me, pin, muro: draft });
+      if (!registered.includes(me)) registered.push(me); header();
+      $('saveMsg').textContent = '¡Listo! Tu muro quedó guardado.' + (miss.length ? ' Te falta ' + miss.join(' y ') + '.' : '');
+    } catch (e) { $('saveMsg').textContent = 'No se pudo guardar. ' + e.message; }
+    sv.disabled = false;
+  };
+  const q = $('q');
+  if (q) q.oninput = () => { query = q.value; const pos = q.selectionStart; render(); const n = $('q'); n.focus(); n.setSelectionRange(pos, pos); };
+  document.querySelectorAll('.pc,.who2').forEach(b => b.onclick = () => openCard(b.dataset.id));
+  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { view = b.dataset.view; render(); });
+  const qs2 = $('qSel'); if (qs2) qs2.onchange = () => { qSel = qs2.value; render(); };
+  const em = $('editMine'); if (em) em.onclick = () => { editing = true; render(); };
+}
+
+function openCard(id) {
+  const m = norm(muros[id]); if (!m.nombre) return;
+  const img = cover(m); let i = 0;
+  const body = SECTIONS.map(([t, qs]) => {
+    const items = qs.map(([k, l]) => {
+      const n = ++i;
+      if (k === 'tvm') { const v = m.tvm; if (!(v.a || v.b || v.c)) return ''; return `<div class="dq"><b>${n}. ${esc(l)}</b><ol>${['a', 'b', 'c'].filter(x => v[x]).map(x => `<li>${esc(v[x])}</li>`).join('')}</ol><p class="hint">¿Cuál será la mentira?</p></div>`; }
+      const r = m.r[k] || {}; if (!r.t && !r.img) return '';
+      const u = safeUrl(r.img);
+      return `<div class="dq"><b>${n}. ${esc(l)}</b>${r.t ? `<p>${esc(r.t)}</p>` : ''}${u ? `<img src="${esc(u)}" alt="">` : ''}</div>`;
+    }).join('');
+    return items ? `<h3 class="sec">${esc(t)}</h3>${items}` : '';
+  }).join('');
+  $('dlgBody').innerHTML = `<div class="dtop"><div class="img" style="${img ? `background-image:url('${esc(img)}')` : ''}">${img ? '' : esc(initials(m.nombre))}</div><div><h2>${esc(m.nombre)}</h2></div></div>${body || '<p>Todavía no contesta sus preguntas.</p>'}`;
+  $('dlg').showModal();
+}
+$('dlgX').onclick = () => $('dlg').close();
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+
+(async () => {
+  try {
+    const r = await api(ADMIN_KEY ? 'admin' : 'list');
+    cfg = Object.assign(cfg, r.config || {}); registered = r.registered || []; open = !!r.open; closed = !!r.closed;
+    (r.muros || []).forEach(m => { muros[m.nombre] = m; });
+    if (ADMIN_KEY) adminData = true;
+  } catch (e) {
+    header(); $('app').innerHTML = `<div class="msg">No se pudo cargar el muro. ${esc(e.message)}</div>`; return;
+  }
+  render();
+})();
+}
+
+</script>
+</body>
+</html>
