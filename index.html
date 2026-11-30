@@ -136,7 +136,7 @@ dialog::backdrop{background:rgba(20,21,24,.6)}
 <script>
 {
 
-const ROSTER = ["Lucila Galán Alcántara", "Ramón Emilio Carbajal Caballero", "Sofía Fernández de la Torre", "Erick Antonio Quiroz González", "María del Carmen Mora Dosal", "Doménica Maureen Regina Morfín Monroy", "Iván Javier Martín Villanueva", "Nicole Irene Elizalde Balderas", "José Antonio Dávila Ortiz", "Diana Carolina Botero Silva", "Fernanda Michell Villaseñor Ortega", "Alejandra Rafael Chacón", "Daniela González de Santiago", "Mayra Daniela Moreno Osornio", "Juan Pablo Alejandre González", "Ricardo Morfín Navarrete", "Carlos Guerra Pineda", "Sasha Ximena Sariñana Polanía", "Enrique César Sosa Manzur", "Luis Felipe León Ramos", "Mayra Kahory Aguas Urrutia", "Samuel Ramos Pérez", "Adrián Noriega Díaz", "José Luis Ibáñez Policarpio", "Natanael Manuel López", "Daniel Hernández Barajas", "Kevin Uriel Reyeros Cervantes", "Ana Gabriela Ramírez Vergara", "Fernanda Tabares"];
+const ROSTER = ["Lucila Galán Alcántara", "Ramón Emilio Carbajal Caballero", "Sofía Fernández de la Torre", "Erick Antonio Quiroz González", "María del Carmen Mora Dosal", "Doménica Maureen Regina Morfín Monroy", "Iván Javier Martín Villanueva", "Nicole Irene Elizalde Balderas", "José Antonio Dávila Ortiz", "Diana Carolina Botero Silva", "Fernanda Michell Villaseñor Ortega", "Alejandra Rafael Chacón", "Daniela González de Santiago", "Mayra Daniela Moreno Osornio", "Juan Pablo Alejandre González", "Ricardo Morfín Navarrete", "Carlos Guerra Pineda", "Sasha Ximena Sariñana Polanía", "Enrique César Sosa Manzur", "Luis Felipe León Ramos", "Mayra Kahory Aguas Urrutia", "Samuel Ramos Pérez", "Adrián Noriega Díaz", "José Luis Ibáñez Policarpio", "Natanael Manuel López", "Daniel Hernández Barajas", "Kevin Uriel Reyeros Cervantes", "Ana Gabriela Ramírez Vergara", "María Fernanda Tavarez Grajeda", "Mauricio Zermeño Martín", "Aida Araceli Alvarado Araiza"];
 const SECTIONS = [
   ['Lo que me hace ser yo', [
     ['talento', 'Mi talento oculto'],
@@ -174,7 +174,7 @@ const initials = n => (n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w 
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxMs3UMMgqYFO5IjIlZ0MAi2irFMZbugV24-xX06IMP68zxiSLmEcjfIw1QZvjv1Erp/exec';
 const ADMIN_KEY = new URLSearchParams(location.search).get('admin') || '';
 
-let cfg = { deadline: '2026-12-01T15:00', publish: '2026-12-01T15:00', cierre: '2026-12-09T09:00' };
+let cfg = { deadline: '2026-12-02T17:00', publish: '2026-12-02T18:00', cierre: '2026-12-09T09:00' };
 let registered = [], muros = {}, open = false, closed = false, adminData = null;
 let me = null, pin = '', draft = null, query = '', view = 'persona', qSel = 'talento', editing = false;
 
@@ -210,7 +210,9 @@ function render() {
   let h = '';
   if (closed && !preview) { app.innerHTML = '<div class="msg">El muro ya se cerró. ¡Gracias por participar!</div>'; return; }
   if (open || preview) h += wall();
-  const canEdit = !closed && !open;
+  const pastDL = Date.now() >= ts(cfg.deadline);
+  const canEdit = !closed && !open && !pastDL;
+  if (pastDL && !open && !closed && !preview) h += `<div class="msg">Ya cerró la captura de muros. El muro se abrirá para la lectura el ${esc(fmt(cfg.publish, ' a las '))}.</div>`;
   if (canEdit || editing) h += me ? form() : login();
   if (preview) h += adminPanel();
   app.innerHTML = h;
@@ -291,7 +293,7 @@ function wall() {
     <div class="vbar"><div class="seg" role="group" aria-label="Cómo leer el muro"><button type="button" data-view="persona" aria-pressed="${view === 'persona'}">Por persona</button><button type="button" data-view="pregunta" aria-pressed="${view === 'pregunta'}">Por pregunta</button></div>${view === 'pregunta' ? sel : ''}</div>
     ${!list.length ? `<div class="empty">${query ? 'Nadie coincide con esa búsqueda.' : 'Todavía no hay muros.'}</div>`
       : view === 'pregunta' ? byQuestion(list) : `<div class="wall">${list.map(([id, m]) => card(id, m)).join('')}</div>`}</div>
-    ${open && !closed && !editing ? '<div class="acts" style="margin-top:24px"><button class="btn alt" id="editMine">Editar mi muro</button></div>' : ''}`;
+    ${open && !closed && !editing && Date.now() < ts(cfg.deadline) ? '<div class="acts" style="margin-top:24px"><button class="btn alt" id="editMine">Editar mi muro</button></div>' : ''}`;
 }
 function adminPanel() {
   const rows = Object.values(muros).filter(m => m && m.nombre).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
